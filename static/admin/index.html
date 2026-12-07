@@ -7,6 +7,13 @@
 <title>Редактор posle.ai</title>
 </head>
 <body>
-<script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+<!-- Версии закреплены: admin.js пользуется экспериментальными CMS.editor и CMS.registerFieldAction,
+     которые могут поменяться в любом выпуске Decap. Обновлять версию — вместе с проверкой импорта. -->
+<script>window.CMS_MANUAL_INIT = true;</script>
+<script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
+<script src="https://unpkg.com/mammoth@1.13.1/mammoth.browser.min.js"></script>
+<script src="https://unpkg.com/turndown@7.2.5/dist/turndown.js"></script>
+<script src="https://unpkg.com/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
+<script src="/admin/admin.js"></script>
 </body>
 </html>

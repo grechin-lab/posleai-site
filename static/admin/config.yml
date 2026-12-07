@@ -4,6 +4,8 @@ backend:
   branch: main
   base_url: https://posle.ai
   auth_endpoint: oauth/auth
+  # Кнопка «Проверить предварительный просмотр» ждёт от сервера отметку с этим именем (ops/preview.py).
+  preview_context: posle-preview
   commit_messages:
     create: "Новый материал: {{collection}} / {{slug}}"
     update: "Правка: {{collection}} / {{slug}}"
@@ -24,12 +26,13 @@ collections:
     label_singular: Материал
     folder: content/articles
     create: true
-    slug: "{{slug}}"
+    slug: "{{fields.slug}}"
     preview_path: "articles/{{slug}}/"
     sortable_fields: ["date", "title"]
     summary: "{{rubric}} · {{date | date('DD.MM.YYYY')}} · {{title}}"
     fields:
       - { label: Заголовок, name: title, widget: string }
+      - { label: "Адрес страницы (латиницей; пусто — соберётся из заголовка при первом сохранении)", name: slug, widget: string, required: false, hint: "После публикации не менять: старые ссылки перестанут работать" }
       - { label: "Заголовок для поиска (до 60 знаков, если основной длиннее)", name: seo_title, widget: string, required: false }
       - { label: "Краткое описание (1–2 предложения, до 160 знаков: видно в списке, поиске и ИИ)", name: description, widget: text }
       - { label: Дата, name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ" }
@@ -64,11 +67,12 @@ collections:
     label_singular: Кейс
     folder: content/cases
     create: true
-    slug: "{{slug}}"
+    slug: "{{fields.slug}}"
     preview_path: "cases/{{slug}}/"
     summary: "{{weight}} · {{title}}"
     fields:
       - { label: Заголовок страницы, name: title, widget: string }
+      - { label: "Адрес страницы (латиницей; пусто — соберётся из заголовка при первом сохранении)", name: slug, widget: string, required: false, hint: "После публикации не менять: старые ссылки перестанут работать" }
       - { label: "Короткое название для списка", name: short_title, widget: string, required: false }
       - { label: "Описание для списка (1–2 предложения)", name: description, widget: text }
       - { label: Дата, name: date, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ" }

@@ -7,6 +7,9 @@
 - Редактор https://posle.ai/admin/ (Decap CMS, editorial_workflow), вход через GitHub OAuth App "posle.ai CMS"; сервис posle-oauth (/usr/local/lib/posle-oauth.py, секреты /etc/posle-oauth.env).
 - LLM-слой: llms.txt, llms-full.txt, index.md у каждой статьи, schema.org, robots для ИИ, sitemap, RSS.
 
+- Редактор (07.12.2026): адрес материала латиницей собирается сам, правая панель в оформлении сайта, импорт текста из .docx (static/admin/admin.js).
+- Предпросмотр черновиков: ops/preview.py — на сервер ещё НЕ установлен, шаги в ops/PREVIEW.md. До установки кнопка «Проверить предварительный просмотр» в редакторе ничего не находит.
+
 Важно: ops/*.sh|py в репо — только образцы; серверные копии обновлять вручную.
 
 Дальше:
