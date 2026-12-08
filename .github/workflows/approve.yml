@@ -1,0 +1,36 @@
+# Автоодобрение PR редактора (Анастасия), если проверка «Проверка материалов» прошла.
+# Запускается из main (workflow_run), поэтому правка этого файла в PR ничего не даёт.
+# Ещё раз сверяет по API: автор — редактор, файлы только в content/ и static/images/uploads/,
+# одобряется именно проверенный коммит. Остальные PR ждут одобрения Сергея или Анастасии.
+name: Автоодобрение редактора
+on:
+  workflow_run:
+    workflows: ["Проверка материалов"]
+    types: [completed]
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  approve:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+      EDITORS: "anastasiiazhbanova-az"
+    steps:
+      - name: Одобрить PR редактора
+        run: |
+          pr=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$HEAD_BRANCH" --jq '.[0]')
+          [ -n "$pr" ] && [ "$pr" != null ] || { echo "PR не найден"; exit 0; }
+          num=$(jq -r .number <<<"$pr"); author=$(jq -r .user.login <<<"$pr"); sha=$(jq -r .head.sha <<<"$pr")
+          echo "PR #$num, автор $author"
+          [[ " $EDITORS " == *" $author "* ]] || { echo "Автор не редактор — нужно ручное одобрение"; exit 0; }
+          [ "$sha" = "$HEAD_SHA" ] || { echo "В PR уже новый коммит — дождёмся его проверки"; exit 0; }
+          bad=$(gh api "repos/$REPO/pulls/$num/files" --paginate --jq '.[].filename' | grep -Ev '^(content/|static/images/uploads/)' || true)
+          [ -z "$bad" ] || { echo "Есть файлы вне content/ и static/images/uploads/: $bad"; exit 0; }
+          gh api "repos/$REPO/pulls/$num/reviews" -f event=APPROVE -f commit_id="$sha" \
+            -f body="Автопроверка пройдена, одобрено автоматически (редактор)." >/dev/null
+          echo "Одобрено"

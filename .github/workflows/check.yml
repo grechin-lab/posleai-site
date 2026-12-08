@@ -1,0 +1,29 @@
+# Проверка каждого PR в main: правила для материалов (.github/scripts/check_pr.py) и сборка Hugo.
+# Без этой проверки PR нельзя смёржить (обязательная проверка «check» в защите ветки main).
+name: Проверка материалов
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.154.5   # как на сервере
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Правила для материалов
+        run: |
+          pip install -q pyyaml
+          git diff --name-status ${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }} > /tmp/changes.txt
+          cat /tmp/changes.txt
+          python3 .github/scripts/check_pr.py . /tmp/changes.txt "${{ github.event.pull_request.user.login }}" "${{ github.repository_owner }}"
+      - name: Сборка сайта
+        run: |
+          curl -sSL -o /tmp/hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          sudo dpkg -i /tmp/hugo.deb >/dev/null
+          hugo --minify --quiet -d /tmp/out
+          echo "Собрано страниц: $(find /tmp/out -name index.html | wc -l)"

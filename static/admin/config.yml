@@ -11,7 +11,7 @@ backend:
     update: "Правка: {{collection}} / {{slug}}"
     delete: "Удаление: {{collection}} / {{slug}}"
 
-# Материалы сначала попадают в «Черновики» → «На проверке»; опубликовать может только владелец.
+# Материалы сначала попадают в «Черновики» → «На проверке»; публикует Сергей или Анастасия (см. docs/kak-publikovat.md).
 publish_mode: editorial_workflow
 locale: ru
 
