@@ -56,7 +56,7 @@ for status, path in changed:
     if not (path.startswith("content/articles/") and path.endswith(".md")) or p.name == "_index.md":
         continue
 
-    if not SLUG.match(p.stem):
+    if status == "A" and not SLUG.match(p.stem):
         err(path, "имя файла: латиница в нижнем регистре, цифры и дефисы (например, podderzhka-v-100-raz-deshevle.md)")
     text = p.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
@@ -70,6 +70,8 @@ for status, path in changed:
         continue
     body = m.group(2)
 
+    if fm.get("slug") and not SLUG.match(str(fm["slug"])):
+        err(path, "поле slug: латиница в нижнем регистре, цифры и дефисы")
     for key in ("title", "description", "date", "rubric"):
         if not fm.get(key):
             (warn if fm.get("draft") else err)(path, f"нет обязательного поля {key}")
