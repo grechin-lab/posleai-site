@@ -25,6 +25,18 @@
   }
   window.posleTranslit = translit;
 
+  /* Обход ошибки Decap 3.19 «Invalid value used as weak map key» при публикации.
+     После публикации Decap перезагружает запись, и на мгновение в редакторе нет коллекции:
+     поля с картинками кладут undefined в WeakMap и роняют редактор (сама публикация уже прошла).
+     Пропускаем только пустые ключи — для остальных WeakMap работает как обычно. */
+  (function () {
+    var set = WeakMap.prototype.set;
+    WeakMap.prototype.set = function (key, value) {
+      if (key === undefined || key === null) return this;
+      return set.call(this, key, value);
+    };
+  })();
+
   var SLUG_COLLECTIONS = ['articles', 'cases'];
   CMS.registerEventListener({
     name: 'preSave',
